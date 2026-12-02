@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ระบบหลังบ้าน | สินเชื่อ อิบนูเอาฟ</title>
+<meta name="theme-color" content="#0a2f63">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin">
+<div id="demoBanner" class="demo-banner" hidden>โหมดทดลอง — แสดงข้อมูลตัวอย่าง (ยังไม่ได้ตั้งค่า API_URL) · ล็อกอินด้วยชื่อ/รหัสอะไรก็ได้</div>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm">
+    <img src="assets/logo.png" alt="สหกรณ์อิสลามอิบนูเอาฟ จำกัด" width="150" height="46">
+    <h1>ระบบหลังบ้าน ฝ่ายสินเชื่อ</h1>
+    <p>สำหรับเจ้าหน้าที่เท่านั้น</p>
+    <input class="field" name="username" placeholder="ชื่อผู้ใช้" autocomplete="username" autocapitalize="off" required>
+    <input class="field" name="password" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-blue btn-block" id="loginBtn">เข้าสู่ระบบ</button>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="appView" hidden>
+  <header class="a-top"><div class="container">
+    <img src="assets/logo-white.png" alt="ibnuauf" width="98" height="30">
+    <div class="who"><span id="whoName"></span><button id="logoutBtn">ออก</button></div>
+  </div></header>
+  <nav class="tabs"><div class="container">
+    <button class="on" data-tab="Leads">รายการผู้สนใจ <span class="cnt" id="cntNew">0</span></button>
+    <button data-tab="Dash">แดชบอร์ด</button>
+  </div></nav>
+
+  <!-- LEADS -->
+  <section class="pane on" id="paneLeads"><div class="container">
+    <div class="qf" id="quickFilter"></div>
+    <div class="fbar">
+      <input class="field search" id="fSearch" type="search" placeholder="ค้นหา ชื่อ / เบอร์โทร / เลขที่อ้างอิง / ตำบล">
+      <select class="field" id="fProduct"><option value="">ทุกสินเชื่อ</option></select>
+      <select class="field" id="fMember"><option value="">สมาชิก+ไม่ใช่สมาชิก</option><option>เป็นสมาชิกแล้ว</option><option>ยังไม่เป็นสมาชิก</option></select>
+      <select class="field" id="fMonth"><option value="">ทุกเดือน</option></select>
+    </div>
+    <div class="tools"><span id="resultCount"></span>
+      <span style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" id="refreshBtn">รีเฟรช</button><button class="btn btn-soft btn-sm" id="csvBtn">ส่งออก CSV</button></span></div>
+    <div class="leads" id="leadList"></div>
+  </div></section>
+
+  <!-- DASHBOARD -->
+  <section class="pane" id="paneDash"><div class="container">
+    <div class="print-title"><img src="assets/logo.png" alt="" style="height:40px;width:auto"><h2 style="margin:6px 0 0" id="printTitle"></h2></div>
+    <div class="dash-head">
+      <h2>สรุปภาพรวม</h2>
+      <select class="field" id="dYear"></select>
+      <select class="field" id="dMonth"><option value="">ทั้งปี</option></select>
+      <button class="btn btn-soft btn-sm no-print" id="printBtn">พิมพ์ / บันทึก PDF</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="charts">
+      <div class="chart-card wide"><h3 id="trendTitle">แนวโน้มผู้สนใจรายเดือน</h3><div class="sub2">แยกตามสถานะสมาชิก</div>
+        <div class="legend"><span><i style="background:#1F6FD1"></i>เป็นสมาชิกแล้ว</span><span><i style="background:#E8A200"></i>ยังไม่เป็นสมาชิก</span></div>
+        <div class="chart-box tall"><canvas id="cTrend" aria-label="กราฟแนวโน้มจำนวนผู้สนใจ"></canvas></div></div>
+      <div class="chart-card"><h3>สมาชิก / ไม่ใช่สมาชิก</h3><div class="sub2">สัดส่วนผู้สนใจ</div>
+        <div class="chart-box"><canvas id="cMember" aria-label="กราฟสัดส่วนสมาชิก"></canvas></div></div>
+      <div class="chart-card"><h3>การติดต่อกลับ</h3><div class="sub2">จำนวนตามสถานะการดำเนินงาน</div>
+        <div class="chart-box"><canvas id="cStatus" aria-label="กราฟสถานะการติดต่อ"></canvas></div></div>
+      <div class="chart-card wide"><h3>ผู้สนใจตามประเภทสินเชื่อ</h3><div class="sub2">จำนวนราย (แยกสมาชิก / ไม่ใช่สมาชิก)</div>
+        <div class="legend"><span><i style="background:#1F6FD1"></i>เป็นสมาชิกแล้ว</span><span><i style="background:#E8A200"></i>ยังไม่เป็นสมาชิก</span></div>
+        <div class="chart-box tall"><canvas id="cProduct" aria-label="กราฟจำนวนผู้สนใจตามประเภทสินเชื่อ"></canvas></div></div>
+      <div class="chart-card wide"><h3>ตารางสรุปตามประเภทสินเชื่อ</h3><div class="sub2" id="prodTblSub"></div>
+        <div class="tbl-wrap"><table class="tbl" id="tProduct"></table></div></div>
+      <div class="chart-card"><h3>พื้นที่ (อำเภอ)</h3><div class="sub2">10 อันดับแรก</div>
+        <div class="chart-box"><canvas id="cArea" aria-label="กราฟผู้สนใจตามอำเภอ"></canvas></div></div>
+      <div class="chart-card"><h3>ช่องทางที่มา</h3><div class="sub2">วัดผลการโปรโมตบนโซเชียลมีเดีย</div>
+        <div class="chart-box"><canvas id="cSource" aria-label="กราฟช่องทางที่มา"></canvas></div></div>
+      <div class="chart-card"><h3>อาชีพของผู้สนใจ</h3><div class="sub2">จำนวนราย</div>
+        <div class="chart-box"><canvas id="cOcc" aria-label="กราฟอาชีพของผู้สนใจ"></canvas></div></div>
+      <div class="chart-card"><h3>รายได้ต่อเดือน</h3><div class="sub2" id="incomeSub"></div>
+        <div class="chart-box"><canvas id="cIncome" aria-label="กราฟช่วงรายได้ต่อเดือน"></canvas></div></div>
+      <div class="chart-card wide"><h3 id="monthTblTitle">ตารางสรุปรายเดือน</h3><div class="sub2">สำหรับนำเสนอผู้บริหาร</div>
+        <div class="tbl-wrap"><table class="tbl" id="tMonth"></table></div></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-bg" id="drBg"></div>
+<aside class="drawer" id="drawer" aria-label="รายละเอียดผู้สนใจ">
+  <div class="dr-head"><div><h2 id="drName"></h2><div id="drSub" style="font-size:13px;color:var(--ink-500)"></div></div><button class="x" id="drClose" aria-label="ปิด"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="dr-body" id="drBody"></div>
+  <div class="dr-foot"><button class="btn btn-amber btn-block" id="drSave">บันทึก</button></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
